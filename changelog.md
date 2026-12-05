@@ -4,6 +4,19 @@
 ---
 
 
+## v2.5.1 (05.12.2026)
+
+### Improvements
+
+- **The built-in price history now runs to 30.11.2026.** Four more months of daily closing prices, so every date up to the end of November resolves without a request to CoinGecko — offline too
+- **The Steuer tab estimates a liquidation without a Liquidationskurs.** Price and proceeds used to stay empty; now the bitcoin price of the liquidation day stands in, marked with ≈, and the CSV export flags those rows as `estimate`. Entering the **Liquidationskurs** in the loan replaces the estimate
+
+### Bug Fixes
+
+- Loan bookings in the ledger carry the bitcoin price of their own day. The collateral return and every **Collateral-Nachschuss** showed the loan's start price, which read like the price of the day they were booked on, and the sale booked for a liquidation without a **Liquidationskurs** showed no price at all. Each booking now takes the price you entered — the start price on the start date, the **Liquidationskurs** on the liquidation date — and otherwise the price of that day, fetched once from CoinGecko where the built-in table does not reach. Existing bookings are corrected when the dashboard loads
+
+---
+
 ## v2.5.0 (05.12.2026)
 
 ### New Features
