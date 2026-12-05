@@ -4,6 +4,64 @@
 ---
 
 
+## v2.5.0 (05.12.2026)
+
+### New Features
+
+**A Liquidiert status**
+- A loan can now be marked as **Liquidiert**, with two new fields: **BTC zurückerhalten** for what was left of the collateral, and an optional **Liquidationskurs** (USD) — the price Firefish sold at. A loan booked into the ledger gets its collateral back on the liquidation date and the part Firefish sold leaves again as a **Verkauf** at that price, so exactly the remainder stays in the stack and the sale is visible — previously the only way was a manual sale entry next to a full return
+- **Meine Kredite** has a **Liquidiert** filter of its own; liquidated loans no longer count under **Abgeschlossen**. They carry a red badge, and the card shows the bitcoin sold, the bitcoin returned, the date and the price. All timelines draw them as red bars that end on the liquidation date — the red chain colour was replaced, so red now only means liquidated. Sorting by **Status** keeps them apart from closed loans, and the **Kalender** no longer shows a maturity for them
+- The **Rückblick** shows them in a block of their own, as a balance in bitcoin: what selling at the start would have cost (loan amount at the start price) against what the liquidation and the fee actually cost. They are left out of every break-even figure — loan card, header, Statistiken, break-even chart and Roll-Overs. The Statistiken tab counts them with the bitcoin that was sold
+- In **Roll-Overs**, a chain that ends in a liquidation says so instead of giving a break-even verdict, and the chain header counts liquidated loans separately
+- The **Steuer** tab lists every liquidation with date, bitcoin sold, liquidation price and proceeds in the main currency, converted at the year's rate where one is stored — depending on the country, a liquidation counts as a disposal. **Als CSV exportieren** carries them as a block of their own
+- The **Datencheck** warns about a liquidated loan with nothing returned (a Firefish CSV does not contain that amount) or with the whole collateral returned
+- **Collateral nachlegen** refuses a date after a loan's repayment date — on a liquidated loan such a top-up would have inflated the bitcoin sold. One entered earlier shows up in the **Datencheck**, as a warning on a liquidated loan
+- JSON and CSV export and import keep the status, the returned amount and the price; a CSV status of LIQUIDATED is read as liquidated
+
+### Improvements
+
+- **Portfolio-Verlauf** plots one point per day instead of one per week, so it also shows the swings a weekly grid smoothed away. The built-in price table is daily, so the history up to its end needs no network; later days are fetched from CoinGecko once and then cached
+- Chart.js and its datalabels plugin are loaded with Subresource Integrity: the browser runs them only if they are byte-for-byte the expected version, so a tampered CDN file cannot read the loan data in your browser
+
+### Bug Fixes
+
+- **Steuer → Fälligkeitsjahr** counted the interest of a loan repaid early in its original maturity year. It now counts it in the year of the repayment date, when the interest was actually paid
+- **Steuer → Anteilig** spread the interest of a loan repaid early over its whole original term, partly into years after it had ended. It now stops at the repayment date — for a liquidated loan, the liquidation date
+- A per-year exchange rate in **Steuer** was still applied after the main currency had been switched — a rate into CHF then converted into USD. A rate now belongs to the main currency it was entered in; after a switch that year falls back to the current rate until you enter it anew
+- **Einstellungen → Standardansicht beim Laden** offered neither **Steuer** nor **Liquidität** nor **Datencheck**, although the dashboard can open on any of them. All three are in the list now
+- Editing a loan in a currency the form does not offer (USD, e.g. from an import) no longer silently changes it to EUR on save
+- **Schulden vs. Collateral-Wert** (Diagramme) and **Schulden-Verlauf** (Timeline) counted a loan repaid early as open debt, collateral included, until its original maturity. They now end it on its repayment date, as the portfolio history already did; the timeline bars end there too, while the Fälligkeit column keeps the maturity
+- The ledger's **Preis (USD)** column showed the price converted into the main currency at today's rate; it now shows the USD price that was booked
+- **Duplizieren** no longer copies a closed loan's repayment date into the new, running copy
+- The navigation order set under **Einstellungen** now also reorders the tab bar on phones. It only ever moved the desktop sidebar; the separate mobile tab bar kept its fixed order and ignored the setting
+- A loan name or ID containing HTML was written into the page unescaped in the **Zukunftssimulation** table — a crafted import file could run script in the dashboard. It is now shown as text
+- **Import → Ersetzen** with a file that holds neither loans nor transactions — the wrong JSON picked by mistake — deleted every loan and transaction. The import now stops with a message and changes nothing
+- Restoring a backup with **Ersetzen** while the stored data was unreadable showed the loans but never saved them: the write lock that protects unreadable data stayed on, and the next reload lost them. **Ersetzen** now lifts it, as **Zurücksetzen** does
+- **+ Kredit hinzufügen** now rejects an ID that is already taken, as editing already did. Two loans with one ID shared their Portfolio entries, and deleting one deleted the other's
+- A loan added without a start date got the UTC date — around midnight that was yesterday or tomorrow. It now takes the local date
+- Saving an edited loan checks the dates before changing anything. An invalid date used to stop the save halfway, with a changed ID already written to the linked Portfolio entries
+- The days until maturity were one too many while the clock change lay in between: from 1 October to 1 November the countdown said 32 days instead of 31
+- **LTV-Verlauf** and **Schulden vs. Collateral-Wert** count a top-up only from its own date. Before, collateral topped up today also counted for every earlier day, so the past LTV looked lower than it was
+- The monthly interest chart charged the maturity month as well — 13 instalments for a 12-month loan that does not start on the 1st
+- The break-even chart valued a loan's fee at today's bitcoin price when no start price was stored, although it used the start price for everything else. A loan with amount 0 no longer shows *NaN* or *Infinity* as its break-even
+- A loan due today counted as overdue in **Laufzeitverteilung**, was called overdue in the roll-over tooltip and was missing from the calendar's upcoming list. It is now *heute fällig* everywhere
+- **Roll-Over-Simulation** and **Halten vs. Verkaufen** compute interest by days/365 like the loan card. They used months/12 and could differ by a few dollars for the same loan
+- A loan starting in the future asked CoinGecko for its start price on every redraw and then warned about a rate limit. There is no price for a future date, so it now says so and asks nobody
+- Portfolio entries booked by a loan can no longer be edited or deleted in the ledger — the loan's next save silently restored them. The notice leads to the loan instead. Deleting any transaction now asks first
+- Parts of the English interface were still German: the liquidation, MC3 and MC2 alarms (only the milder MC1 alarm was translated) and the next-action cards, the storage and backup notices, the collateral tooltip, the calculators' labels for any currency other than USD, and the texts drawn inside charts — legends, axis titles, tooltips and bucket names. All of them now switch with the language
+- The **Zukunftssimulation** table stays usable when Chart.js cannot be loaded; it used to break off at the chart and show nothing
+- Chart legends said *(USD)* — **Schulden**, **Collateral-Wert**, **Volumen** and the doughnut's *Total* — while the values were shown in your main currency. They now name the main currency, and so does the title of **Zinskosten pro Kredit** in the Timeline, whose tooltip also gave the bare dollar figure next to an axis in the main currency
+- The loan pickers in the tools (**Nachschuss**, **Neuer Liquidationspreis**, **Ziel-Liquidationspreis**, **Halten vs. Verkaufen**, **Laufzeit verlängern**, **Roll-Over-Simulation**) remembered a loan by its position in the list. After deleting a loan further up they showed a different loan while the fields still held the old one's figures. They now remember the loan itself
+- In the list view of **Meine Kredite** the **Bezeichnung** column sorted by start date, and the column *Liquidation (USD)* showed your main currency — it is now named after it
+- The preview in **Kredit hinzufügen** and **Bearbeiten** updates when only the start date changes; since interest is counted by days, the due amount depends on it
+- The suggested start price could come from a date already changed: when the price for the first date arrived last, it replaced the suggestion for the new one, and **Übernehmen** wrote it into the loan
+- The per-currency LTV under **Portfolio-LTV** used its own colour steps — orange at 90 % while the total above was already red. It now uses the same thresholds
+- Unreadable stored settings were silently replaced by the defaults on the next save, losing for example the tax exchange rates and the reserve. The original is now kept as a backup copy in the browser and a notice says so
+- CSV exports protect cells that start with `=`, `+`, `-` or `@` with a leading `'`, so a loan name cannot run as a formula in Excel. The CSV import removes the mark again
+- The due date in the loan CSV is written as `YYYY-MM-DD` like the start date; it used to follow the display language, and the English format could not be read back
+
+---
+
 ## v2.4.0 (24.08.2026)
 
 ### New Features
