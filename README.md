@@ -133,13 +133,13 @@ Click **+ Kredit hinzufügen** and fill in the loan details: amount, currency, i
 
 A preview beside the fields shows what the loan will cost before you save it — the **fälliger Betrag** with its interest share, the **Bearbeitungsgebühr** and the **Bitcoin-Sicherheit** separately, and the total bitcoin the two of them take. The collateral line also carries the LTV the loan would start at. It follows every keystroke, in this form and in the edit dialog alike.
 
-A checkbox at the bottom of the form — off by default — books the loan into the transaction ledger at the same time: the collateral as a transfer out of your freely held stack and the origination fee as a fee entry. A loan entered as already closed also gets its collateral booked back in on the maturity date.
+A checkbox at the bottom of the form — off by default — books the loan into the transaction ledger at the same time: the collateral as a transfer out of your freely held stack and the origination fee as a fee entry. A loan entered as already closed also gets its collateral booked back in on the maturity date. Each booking carries the bitcoin price of its own day: the start price you entered for the bookings on the start date, otherwise the historical price of that day.
 
 Those bookings stay linked to the loan. Editing it keeps them in step, deleting it removes them, and the same checkbox in the edit dialog turns the bookings on or off later. Transactions you entered yourself are never touched.
 
 A loan also has an optional **Rückzahlungsdatum**. The collateral return is otherwise booked on the maturity date, which is wrong for a loan repaid early — fill the field in and the booking moves to the real date.
 
-A loan that Firefish liquidated gets the status **Liquidiert**. Enter the liquidation date as the **Rückzahlungsdatum**, whatever was left of the collateral in **BTC zurückerhalten**, and optionally the **Liquidationskurs** Firefish sold at. In the ledger the collateral then comes back on that date and the sold part leaves again as a **Verkauf**, so the remainder is what stays. Liquidated loans have their own filter, a red badge and red timeline bars, and are left out of every break-even figure. The **Rückblick** weighs them in bitcoin — selling at the start against what the liquidation cost — a roll-over chain that ends in one says so, and the **Steuer** tab lists each liquidation with amount, price and proceeds, in its CSV export too.
+A loan that Firefish liquidated gets the status **Liquidiert**. Enter the liquidation date as the **Rückzahlungsdatum**, whatever was left of the collateral in **BTC zurückerhalten**, and optionally the **Liquidationskurs** Firefish sold at. In the ledger the collateral then comes back on that date and the sold part leaves again as a **Verkauf** at the Liquidationskurs, or at that day's price if none is entered, so the remainder is what stays. Liquidated loans have their own filter, a red badge and red timeline bars, and are left out of every break-even figure. The **Rückblick** weighs them in bitcoin — selling at the start against what the liquidation cost — a roll-over chain that ends in one says so, and the **Steuer** tab lists each liquidation with amount, price and proceeds, in its CSV export too; without a Liquidationskurs it takes that day's price, marked ≈ as an estimate.
 
 ### Topping up collateral
 
@@ -159,7 +159,7 @@ If a rate is missing from the response, the built-in fallback for that currency 
 
 ### Break-even
 
-For each loan, you can store the BTC price at the time of borrowing. The dashboard then shows whether the current BTC price has already covered the loan costs. Historical prices are resolved with a hybrid lookup: local cache first, then a bundled historical price set covering 01.01.2022 to 31.07.2026, and only then the CoinGecko public API as fallback.
+For each loan, you can store the BTC price at the time of borrowing. The dashboard then shows whether the current BTC price has already covered the loan costs. Historical prices are resolved with a hybrid lookup: local cache first, then a bundled historical price set covering 01.01.2022 to 30.11.2026, and only then the CoinGecko public API as fallback.
 
 Break-even always means the same thing across the dashboard: the BTC price at which holding has beaten selling — the loan's total cost, including the one-off origination fee, divided by the bitcoin you avoided selling. Loans with no stored start price have no break-even and are left out of the figures rather than being filled in with today's price. Liquidated loans are left out as well. The loan card says how far today's price is from the break-even, in your main currency and in percent — still to go, or already above.
 
